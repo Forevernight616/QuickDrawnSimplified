@@ -7,7 +7,7 @@ from skimage.feature import hog
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
-
+# TODO: move this to utils.py and import it from there, so that it can be used in other models too
 def map_at_3(scores: np.ndarray, labels: np.ndarray) -> float:
     """MAP@3: 1 if the true class is guess #1, 1/2 if guess #2, 1/3 if guess #3, else 0."""
     top3 = np.argsort(-scores, axis=1)[:, :3]  # the 3 highest-scoring classes per drawing
