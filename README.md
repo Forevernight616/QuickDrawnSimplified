@@ -20,17 +20,10 @@ pip install numpy opencv-python scikit-learn scikit-image matplotlib jupyter tor
 ## Getting the data
 The data is Google's Quick, Draw! **simplified** drawings (one `.ndjson` file per class).
 
-**Option 1: browser**
 1. Open the bucket: https://console.cloud.google.com/storage/browser/quickdraw_dataset/full/simplified;tab=objects?prefix=&forceOnObjectsSortingFiltering=false
 2. Search for each class below (e.g. `cat.ndjson`).
 3. Click the file, then click **Download**. It saves as `full_simplified_cat.ndjson`.
 4. Move all 20 files into `data/raw/`.
-
-**Option 2: command line** (needs the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install))
-```bash
-gsutil -m cp "gs://quickdraw_dataset/full/simplified/cat.ndjson" data/raw/
-```
-Repeat for each class. Files downloaded this way are named `cat.ndjson`. Either name works with `prepare.py`.
 
 Then run:
 ```bash
