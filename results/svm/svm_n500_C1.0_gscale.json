@@ -1,0 +1,18 @@
+{
+  "per_class": 500,
+  "C": 1.0,
+  "gamma": "scale",
+  "train_seconds": 25.2,
+  "train": {
+    "map3": 0.9738166666666666,
+    "accuracy": 0.9596
+  },
+  "val": {
+    "map3": 0.88485,
+    "accuracy": 0.8426
+  },
+  "test": {
+    "map3": 0.8871333333333334,
+    "accuracy": 0.8425
+  }
+}
