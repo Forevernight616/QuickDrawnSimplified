@@ -1,14 +1,14 @@
 import copy
 import json
 import os
-
+from datetime import datetime
 import numpy as np
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 
 from render import Renderer
-from svm_hog import map_at_3  # TODO: mmove MAP@3 to utils.
+from utils import map_at_3
 
 
 class CNN(nn.Module):
@@ -16,8 +16,8 @@ class CNN(nn.Module):
 
     Setup:
     32 filters in round 1, 64 in round 2, 128 in round 3.
-    64 filters in conv2 looks at all 32 images at once and makes 1 new image
-    128 filters in conv3 looks at all 64 images at once and makes 1 new image
+    Each of the 64 filters in conv2 looks at all 32 images at once and makes 1 new image
+    Each of the 128 filters in conv3 looks at all 64 images at once and makes 1 new image
 
     Each round halves the image size, so 64x64 -> 32x32 -> 16x16 -> 8x8.
     The final layer has one output per class."""
@@ -179,7 +179,8 @@ class CNNTrainer:
         }
 
         os.makedirs(self.results_dir, exist_ok=True)
-        path = os.path.join(self.results_dir, f"cnn_{self.mode}.json")
+        stamp = datetime.now().strftime("%m%d_%H%M")
+        path = os.path.join(self.results_dir, f"cnn_{self.mode}_{stamp}.json")
         with open(path, "w") as f:
             json.dump(results, f, indent=2)
         print("saved", path)
@@ -187,8 +188,8 @@ class CNNTrainer:
 
 
 if __name__ == "__main__":
-    mode = "regular"  # "regular" or "brightness"
-    epochs = 15
+    mode = "brightness"  # "regular" or "brightness"
+    epochs = 6
     lr = 0.001
     batch_size = 128
     seed = 2026
