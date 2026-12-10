@@ -30,7 +30,7 @@ class DataPreparer:
 
     def pick_random(self, drawings):
         """Step 3: pick per_class drawings at random (they come back in random order)."""
-        return self.rng.sample(drawings, self.per_class)
+        return self.rng.sample(drawings, min(len(drawings), self.per_class))
 
     def split(self, drawings):
         """Step 4: cut one class into train/val/test, i set the default as (70 / 10 / 20)."""
@@ -50,7 +50,7 @@ class DataPreparer:
 
     def normalize(self, drawing):
         """Step 6: divide every x and y by 255 so they are between 0 and 1."""
-        return [(np.array(xs) / 255, np.array(ys) / 255) for xs, ys in drawing]
+        return [(np.array(xs) / 255.0, np.array(ys) / 255.0) for xs, ys in drawing]
 
     def rasterize(self, strokes):
         """Step 7: draw the strokes as white lines on a black image."""
@@ -75,6 +75,8 @@ class DataPreparer:
         for path in sorted(glob.glob(os.path.join(self.raw_dir, "*.ndjson"))):
             drawings = self.read_file(path)
             drawings = self.remove_unrecognized(drawings)
+            if not drawings:
+                continue
             drawings = self.pick_random(drawings)
             self.classes.append(drawings[0]["word"])
             tr, va, te = self.split(drawings)
