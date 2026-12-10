@@ -6,9 +6,7 @@ import numpy as np
 from skimage.feature import hog
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
-
 from utils import map_at_3
-
 
 class HogSvm:
     def __init__(self, data_dir: str = "data/processed", out_dir: str = "results/svm",
