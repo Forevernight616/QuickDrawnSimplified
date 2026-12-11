@@ -11,7 +11,7 @@ from torch.nn.utils.rnn import pad_sequence
 from utils import drawing_to_feature_map, RNNData, map_at_3, pad_longest_sequence
 
 class RNN:
-    
+
     def __init__(self, model, data_dir: str = "data/processed", out_dir: str = "results/rnn",
                  per_class: int = 500, layers: int = 2, batch_size: int = 128, epochs: int = 20,
                  learning_rate: float = 0.001, dropout = 0.3, hidden_dim: int = 128, seed: int = 42) -> None:
@@ -28,13 +28,13 @@ class RNN:
         self.seed = seed
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         os.makedirs(self.out_dir, exist_ok = True)
-        
+
     def score(self, scores: np.ndarray, labels: np.ndarray) -> dict[str, float]:
         """Score one split: MAP@3 and top-1 accuracy."""
         predictions = scores.argmax(axis = 1)  # predicted scores per class
         return {"map3": map_at_3(scores, labels),
                 "accuracy": float((predictions == labels).mean())}
-        
+
     def evaluate_scores(self, model, loader, criteria = None):
         model.eval()
         scores, labels = [], []
@@ -57,7 +57,11 @@ class RNN:
         if criteria is not None:
             scoring_metrics["loss"] = overall_loss / sample_count
         return scoring_metrics
-    
+
+    def training_loss(self, model, curr_x, lengths, curr_y, criteria):
+        """Loss for one training batch: one prediction per drawing, made after the whole drawing."""
+        return criteria(model(curr_x, lengths), curr_y)
+
     def pad_longest_sequence(self, batch):
         sequences, labels = zip(*batch)
         lengths = torch.tensor([len(i) for i in sequences], dtype = torch.long)
@@ -72,18 +76,18 @@ class RNN:
         train = RNNData(os.path.join(data_dir, "train.ndjson"), classes)
         val = RNNData(os.path.join(data_dir, "val.ndjson"), classes)
         test = RNNData(os.path.join(data_dir, "test.ndjson"), classes)
-        
+
         # print("Before sampling:")
         # print("Train:", len(train))
         # print("Val:", len(val))
         # print("Test:", len(test))
-        
+
         train.sample(per_class, rng)
         train_data_loader = DataLoader(train, batch_size = batch_size, shuffle = True, collate_fn = self.pad_longest_sequence)
         val_data_loader = DataLoader(val, batch_size = batch_size, shuffle = False, collate_fn = self.pad_longest_sequence)
         test_data_loader = DataLoader(test, batch_size = batch_size, shuffle = False, collate_fn = self.pad_longest_sequence)
         return train_data_loader, val_data_loader, test_data_loader, classes
-        
+
     def run(self) -> dict:
         np.random.seed(self.seed)
         torch.manual_seed(self.seed)
@@ -92,7 +96,7 @@ class RNN:
 
         train_loader, val_loader, test_loader, classes = self.load_data(self.data_dir, self.batch_size, per_class = self.per_class, seed = self.seed)
         class_count = len(classes)
-        
+
         model = self.model(
             input_size = 3,
             layers = self.layers,
@@ -100,18 +104,18 @@ class RNN:
             hidden_dim = self.hidden_dim,
             classes = class_count
         ).to(self.device)
-        
+
         num_params = sum(p.numel()
                          for p in model.parameters()
                          if p.requires_grad)
         criteria = nn.CrossEntropyLoss()
         optimizer = torch.optim.Adam(model.parameters(), lr = self.learning_rate)
         best_val_accuracy, best_state, history = -1.0, None, []
-        
+
         if self.device.type == "cuda":
-            torch.cuda.synchronize()   
+            torch.cuda.synchronize()
         start_time = time.time()
-        
+
         for curr_epoch in range(self.epochs):
             model.train()
             overall_loss = 0.0
@@ -120,8 +124,7 @@ class RNN:
                 curr_x = curr_x.to(self.device)
                 curr_y = curr_y.to(self.device)
                 optimizer.zero_grad()
-                scores = model(curr_x, lengths)
-                loss = criteria(scores, curr_y)
+                loss = self.training_loss(model, curr_x, lengths, curr_y, criteria)
                 loss.backward()
                 clip_grad_norm_(model.parameters(), 1.0)
                 optimizer.step()
@@ -142,20 +145,20 @@ class RNN:
                     key: val.detach().cpu().clone()
                     for key, val in model.state_dict().items()
                 }
-        
+
         if self.device.type == "cuda":
             torch.cuda.synchronize()
         train_time = time.time() - start_time
-        
+
         # roll back to the best saved validation state
         if best_state is not None:
             model.load_state_dict(best_state)
         train_scoring_metrics = self.evaluate_scores(model, train_loader)
         val_scoring_metrics = self.evaluate_scores(model, val_loader)
         test_scoring_metrics = self.evaluate_scores(model, test_loader)
-        
+
         results = {"model" : self.model.__name__,
-                   "per_class" : self.per_class, 
+                   "per_class" : self.per_class,
                    "layers" : self.layers,
                    "batch_size" : self.batch_size,
                    "epochs" : self.epochs,
