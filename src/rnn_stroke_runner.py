@@ -1,10 +1,5 @@
 """Best standard RNN vs. the same RNN trained with the per-stroke loss (novelty), on all training data.
 
-Settings chosen by validation accuracy in a short comparison (8 epochs, 3500 drawings/class):
-  2 layers, hidden 128, lr 0.001 -> val acc 0.556
-  2 layers, hidden 256, lr 0.001 -> val acc 0.602   <- best
-  1 layer,  hidden 256, lr 0.001 -> val acc 0.588
-  2 layers, hidden 128, lr 0.003 -> val acc 0.332   (unstable)
 """
 import os
 

@@ -1,12 +1,4 @@
 """Novelty for the RNN: a loss after every stroke, with later strokes mattering more.
-
-Normal RNN: the model reads the whole drawing, guesses once at the end, and gets one loss.
-Here:       the model also guesses at the end of every stroke. Each guess gets a loss, and
-            stroke k of K gets weight k / (1 + 2 + ... + K), so the weights add up to 1 and
-            the last stroke (the full drawing) counts the most.
-
-Only training changes. The model is the same StandardRNN (same layers and size), and it is
-tested exactly like the normal RNN: one guess after the whole drawing.
 """
 import torch
 import torch.nn.functional as F
