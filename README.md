@@ -6,8 +6,16 @@ data/raw/            # put all the raw data in here
 
 data/processed/      # train/val/test data
 
-src/prepare.py       # Phase 2
+src/prepare.py       # Used to preprocess data for training
+src/render.py        # Used for CNN preprocessing image rendering
 
+src/svm_hog          # Used to train and test the SVM
+src/cnn              # Used to train and test the CNN
+src/rnn_base         # Base class used to train and test both types of RNN
+
+src/standard_rnn     # Creates a standard RNN using the rnn_base
+src/lstm             # Creates an LSTM RNN using the rnn_base
+src/rnn_runner       # Used to start training/testing both types of RNN
 
 ## Setup
 ```bash
@@ -28,11 +36,17 @@ The data is Google's Quick, Draw! **simplified** drawings (one `.ndjson` file pe
 Then run:
 ```bash
 python src/prepare.py
+python src/render.py
+```
+To train and test the models, run:
+```bash
+python src/svm_hog.py
+python src/cnn.py
+python src/rnn_runner.py
 ```
 
-
 ## Data
-- Selected 20 class (will probably expand this to 40)
+- Selected 20 classes
 - Classes:
   1. alarm clock
   2. bread
